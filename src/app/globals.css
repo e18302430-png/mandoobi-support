@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --color-cream: #fdf8f3;
+  --color-cream-soft: #f7ece2;
+  --color-ink: #372a25;
+  --color-rose: #c26e82;
+  --color-rose-dark: #a84f66;
+  --color-rose-light: #f2d4dc;
+  --color-green: #3f5d4f;
+  --color-green-dark: #2b4438;
+  --color-gold: #c9a227;
+  --color-gold-light: #e6cd82;
+}
+
+@theme inline {
+  --color-cream: var(--color-cream);
+  --color-cream-soft: var(--color-cream-soft);
+  --color-ink: var(--color-ink);
+  --color-rose: var(--color-rose);
+  --color-rose-dark: var(--color-rose-dark);
+  --color-rose-light: var(--color-rose-light);
+  --color-green: var(--color-green);
+  --color-green-dark: var(--color-green-dark);
+  --color-gold: var(--color-gold);
+  --color-gold-light: var(--color-gold-light);
+  --font-cairo: var(--font-cairo);
+  --font-tajawal: var(--font-tajawal);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.font-cairo {
+  font-family: var(--font-cairo), sans-serif;
+}
+
+.font-tajawal {
+  font-family: var(--font-tajawal), sans-serif;
+}
+
+/* Decorative floating petals */
+@keyframes petal-fall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) translateX(var(--drift, 60px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal {
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes blob-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(2%, 4%) scale(1.05);
+  }
+  66% {
+    transform: translate(-3%, -2%) scale(0.97);
+  }
+}
+
+.animate-blob {
+  animation: blob-float 14s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(194, 110, 130, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(194, 110, 130, 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+::selection {
+  background: var(--color-rose-light);
+  color: var(--color-ink);
+}
