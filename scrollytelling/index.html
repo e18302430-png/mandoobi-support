@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>جيجي فلاورز | ادخلي عالماً في أوج التفتّح</title>
+<meta name="description" content="جيجي فلاورز، أتيليه أزهار فاخر في المملكة العربية السعودية. ادخلي متجرنا، شاهدي البتلات تتساقط، واكتشفي باقات مصممة يدوياً." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #1c1210;
+    --cream: #f7ede4;
+    --gold: #cda05b;
+    --rose: #7a2f3d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0c0808;
+    color: var(--cream);
+    font-family: "Tajawal", sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    height: 700vh;
+  }
+
+  h1, h2, .serif {
+    font-family: "Amiri", serif;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* base vignette for baseline legibility everywhere */
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(8,4,4,0.55) 0%, rgba(8,4,4,0) 16%, rgba(8,4,4,0) 78%, rgba(8,4,4,0.6) 100%);
+  }
+
+  .wash {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: min(60vw, 720px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s linear;
+  }
+
+  .wash.left {
+    left: 0;
+    background: linear-gradient(to right, rgba(8,4,4,0.72) 0%, rgba(8,4,4,0.45) 45%, rgba(8,4,4,0) 100%);
+  }
+
+  .wash.right {
+    right: 0;
+    background: linear-gradient(to left, rgba(8,4,4,0.72) 0%, rgba(8,4,4,0.45) 45%, rgba(8,4,4,0) 100%);
+  }
+
+  .wash.center {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 980px);
+    background: radial-gradient(ellipse at center, rgba(8,4,4,0.68) 0%, rgba(8,4,4,0.4) 45%, rgba(8,4,4,0) 75%);
+  }
+
+  #washReal {
+    width: min(96vw, 1300px);
+    background: radial-gradient(ellipse at center, rgba(8,4,4,0.75) 0%, rgba(8,4,4,0.5) 50%, rgba(8,4,4,0) 78%);
+  }
+
+  .panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    padding: 0 7vw;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* left/right are explicit and mutually exclusive (never both set) so the
+     physical side a panel sits on stays fixed no matter the text direction;
+     only text-align controls how the Arabic copy reads inside that box. */
+  .panel.align-left { left: 0; right: auto; text-align: right; }
+  .panel.align-right { right: 0; left: auto; text-align: right; }
+  .panel.align-center { left: 0; right: 0; align-items: center; text-align: center; }
+
+  #hero {
+    top: 0;
+    height: 100%;
+    justify-content: flex-start;
+    padding-top: 9vh;
+  }
+
+  .eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    color: var(--gold);
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+
+  #hero h1 {
+    font-size: clamp(2.4rem, 6.2vw, 5.2rem);
+    font-weight: 400;
+    line-height: 1.05;
+    margin: 0;
+    max-width: 15ch;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+  }
+
+  #hero p {
+    margin: 1.4rem 0 0;
+    max-width: 42ch;
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.88);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: rgba(247,237,228,0.75);
+  }
+
+  .scroll-hint .stem {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(to bottom, rgba(247,237,228,0.9), transparent);
+    animation: stemPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes stemPulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.9; }
+    50% { transform: scaleY(0.55); opacity: 0.4; }
+  }
+
+  .feature {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    max-width: 30rem;
+  }
+
+  .feature h2 {
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0.5rem 0 0;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+
+  .feature p {
+    margin: 1.1rem 0 0;
+    font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.65;
+    color: rgba(247,237,228,0.86);
+    max-width: 40ch;
+  }
+
+  .feature .index {
+    font-family: "Amiri", serif;
+    font-size: 0.95rem;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.4rem;
+  }
+
+  #cta {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  #cta h2 {
+    font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    margin: 0.6rem 0 0;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.55);
+  }
+
+  #cta p {
+    margin: 1.2rem 0 2.2rem;
+    max-width: 40ch;
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.88);
+  }
+
+  .cta-button {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1.05rem 2.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(247,237,228,0.5);
+    background: rgba(247,237,228,0.06);
+    color: var(--cream);
+    font-family: "Tajawal", sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    backdrop-filter: blur(6px);
+    transition: background 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+  }
+
+  .cta-button:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1c1210;
+    transform: translateY(-2px);
+  }
+
+  #realWeddings {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  #realWeddings h2 {
+    font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.12;
+    margin: 0.5rem 0 0;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.55);
+  }
+
+  #realWeddings p {
+    margin: 1rem 0 0;
+    max-width: 46ch;
+    font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.86);
+  }
+
+  .gallery-strip {
+    display: flex;
+    gap: 1.1rem;
+    margin-top: 2.4rem;
+    max-width: 94vw;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 0.3rem 0.2rem 1rem;
+    scrollbar-width: none;
+  }
+
+  .gallery-strip::-webkit-scrollbar { display: none; }
+
+  .gallery-strip img {
+    height: min(42vh, 360px);
+    width: auto;
+    max-width: 78vw;
+    border-radius: 16px;
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    object-fit: cover;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  @media (max-width: 640px) {
+    .gallery-strip img { height: 34vh; }
+  }
+
+  .brandmark {
+    position: absolute;
+    top: 4vh;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: "Amiri", serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    color: rgba(247,237,228,0.85);
+    opacity: 0;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+
+  .brandmark-sub {
+    margin-top: 0.35rem;
+    font-family: "Tajawal", sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+    color: rgba(247,237,228,0.7);
+  }
+
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #0c0808;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    transition: opacity 0.7s ease;
+  }
+
+  #loader .mark {
+    font-family: "Amiri", serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+  }
+
+  #loader .bar {
+    width: 220px;
+    height: 1px;
+    background: rgba(247,237,228,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #loader .bar span {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: var(--gold);
+    transition: width 0.15s ease;
+  }
+
+  #loader .pct {
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: rgba(247,237,228,0.6);
+  }
+
+  @media (max-width: 640px) {
+    .panel { padding: 0 6vw; }
+    .feature { max-width: 90vw; }
+    .wash { width: 90vw; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="mark">جيجي فلاورز</div>
+  <div class="bar"><span id="loaderBar"></span></div>
+  <div class="pct" id="loaderPct">جارٍ التحميل ٠٪</div>
+</div>
+
+<div id="stage">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+
+  <div class="wash left" id="wash1"></div>
+  <div class="wash right" id="wash2"></div>
+  <div class="wash left" id="wash3"></div>
+  <div class="wash center" id="washReal"></div>
+  <div class="wash center" id="washCta"></div>
+
+  <div class="brandmark" id="brandmark">
+    <div>جيجي فلاورز</div>
+    <div class="brandmark-sub">🇸🇦 المملكة العربية السعودية</div>
+  </div>
+
+  <div class="panel align-left" id="hero">
+    <p class="eyebrow">جيجي فلاورز، أتيليه الأزهار الفاخر</p>
+    <h1>ادخلي عالماً في أوج التفتّح</h1>
+    <p>مدخل تحمله بتلات الورد المتساقطة، حيث تُصاغ كل تنسيقة بأيدٍ خبيرة، ويُستقبل كل ضيف كأنه العروس.</p>
+    <div class="scroll-hint">
+      <span>مرري للأسفل</span>
+      <span class="stem"></span>
+    </div>
+  </div>
+
+  <div class="panel align-left feature" id="feature1">
+    <p class="index">الأولى</p>
+    <p class="eyebrow">الحرفية</p>
+    <h2>تُصنع يدوياً، بلا تسرّع</h2>
+    <p>كل ساق تُجمع من سوق الصباح وتُشكَّل على يد متخصصينا خلال ساعات من وصولها، فلا شيء يصلكِ وقد انتظر ليكون جميلاً.</p>
+  </div>
+
+  <div class="panel align-right feature" id="feature2">
+    <p class="index">الثانية</p>
+    <p class="eyebrow">المناسبات</p>
+    <h2>أفراح تتزيّن بالورود</h2>
+    <p>من قوس المدخل حتى آخر تنسيقة على الطاولة، يحوّل فريقنا القاعة إلى حديقة لأمسية لا تُنسى.</p>
+  </div>
+
+  <div class="panel align-left feature" id="feature3">
+    <p class="index">الثالثة</p>
+    <p class="eyebrow">التوصيل</p>
+    <h2>طازجة إلى بابكِ في نفس اليوم</h2>
+    <p>اطلبي قبل الساعة الثالثة عصراً، وتصلكِ الأزهار قبل العشاء، ملفوفة بجمال يوازي تفتّحها.</p>
+  </div>
+
+  <div class="panel align-center" id="realWeddings">
+    <p class="eyebrow">أفراح حقيقية</p>
+    <h2>قاعات زيّناها بالورد</h2>
+    <p>لمحة من قاعات جيجي فلاورز الحقيقية، بتنسيق يمتد من سجادة المدخل حتى آخر تفصيلة على الطاولة.</p>
+    <div class="gallery-strip">
+      <img src="gallery/venue-aisle.jpg" alt="سجادة وردية أسفل ثريات كريستالية من تنسيق جيجي فلاورز" loading="lazy" />
+      <img src="gallery/venue-ballroom.jpg" alt="قاعة أفراح كاملة بتنسيق وردي وذهبي من جيجي فلاورز" loading="lazy" />
+      <img src="gallery/venue-wall.jpg" alt="جدار مخطط بالذهبي الوردي مع لمسات ورد" loading="lazy" />
+      <img src="gallery/venue-centerpiece.jpg" alt="تفصيلة وسط طاولة من ورد مصنوع يدوياً" loading="lazy" />
+    </div>
+  </div>
+
+  <div class="panel align-center" id="cta">
+    <p class="eyebrow">جيجي فلاورز</p>
+    <h2>باقتكِ بانتظارك</h2>
+    <p>ادخلي من بابنا، حضورياً أو عبر الإنترنت، ودعي ألف بتلة ترحب بكِ أولاً.</p>
+    <a class="cta-button" href="#" id="ctaButton">تسوّقي المجموعة</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var FRAME_COUNT = 125;
+  var FRAME_PATH = function (i) {
+    return "frames/frame_" + String(i).padStart(4, "0") + ".jpg";
+  };
+
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var loader = document.getElementById("loader");
+  var loaderBar = document.getElementById("loaderBar");
+  var loaderPct = document.getElementById("loaderPct");
+
+  var images = new Array(FRAME_COUNT);
+  var loadedCount = 0;
+  var ready = false;
+
+  var imgNativeW = 832, imgNativeH = 464;
+
+  function preload() {
+    for (var i = 0; i < FRAME_COUNT; i++) {
+      (function (idx) {
+        var img = new Image();
+        img.onload = function () {
+          loadedCount++;
+          if (idx === 0) {
+            imgNativeW = img.naturalWidth || imgNativeW;
+            imgNativeH = img.naturalHeight || imgNativeH;
+          }
+          buildEdgeStrips(img);
+          updateLoader();
+        };
+        img.onerror = function () {
+          loadedCount++;
+          updateLoader();
+        };
+        img.src = FRAME_PATH(idx + 1);
+        images[idx] = img;
+      })(i);
+    }
+  }
+
+  /* Precompute soft, averaged versions of each edge (top/bottom/left/right)
+     once per frame at load time. Stretching these smoothed strips instead
+     of a raw sliver of pixels avoids harsh vertical/horizontal banding when
+     the leftover margin is large (e.g. a tall phone screen), while still
+     being a true extension of the frame's own edge colors, never a flat
+     fill and never a blur of the visible frame itself. */
+  function buildEdgeStrips(img) {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var bandRows = Math.max(2, Math.round(ih * 0.045));
+    var bandCols = Math.max(2, Math.round(iw * 0.045));
+
+    function downsample(drawFn, w0, h0) {
+      var c = document.createElement("canvas");
+      c.width = w0;
+      c.height = h0;
+      var cx = c.getContext("2d");
+      cx.imageSmoothingEnabled = true;
+      if (cx.imageSmoothingQuality) cx.imageSmoothingQuality = "high";
+      drawFn(cx, c);
+      var mid = document.createElement("canvas");
+      var midW = w0 > 1 ? Math.max(1, Math.round(w0 / 4)) : 1;
+      var midH = h0 > 1 ? Math.max(1, Math.round(h0 / 4)) : 1;
+      mid.width = midW;
+      mid.height = midH;
+      var mx = mid.getContext("2d");
+      mx.imageSmoothingEnabled = true;
+      if (mx.imageSmoothingQuality) mx.imageSmoothingQuality = "high";
+      mx.drawImage(c, 0, 0, w0, h0, 0, 0, midW, midH);
+      var out = document.createElement("canvas");
+      var outW = midW > 1 ? Math.max(1, Math.round(midW / 4)) : 1;
+      var outH = midH > 1 ? Math.max(1, Math.round(midH / 4)) : 1;
+      out.width = outW;
+      out.height = outH;
+      var ox = out.getContext("2d");
+      ox.imageSmoothingEnabled = true;
+      if (ox.imageSmoothingQuality) ox.imageSmoothingQuality = "high";
+      ox.drawImage(mid, 0, 0, midW, midH, 0, 0, outW, outH);
+      return out;
+    }
+
+    img._edgeTop = downsample(function (cx) {
+      cx.drawImage(img, 0, 0, iw, bandRows, 0, 0, iw, 1);
+    }, iw, 1);
+
+    img._edgeBottom = downsample(function (cx) {
+      cx.drawImage(img, 0, ih - bandRows, iw, bandRows, 0, 0, iw, 1);
+    }, iw, 1);
+
+    img._edgeLeft = downsample(function (cx) {
+      cx.drawImage(img, 0, 0, bandCols, ih, 0, 0, 1, ih);
+    }, 1, ih);
+
+    img._edgeRight = downsample(function (cx) {
+      cx.drawImage(img, iw - bandCols, 0, bandCols, ih, 0, 0, 1, ih);
+    }, 1, ih);
+  }
+
+  var ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function toArabicDigits(n) {
+    return String(n).replace(/[0-9]/g, function (d) {
+      return ARABIC_DIGITS[+d];
+    });
+  }
+
+  function updateLoader() {
+    var pct = Math.round((loadedCount / FRAME_COUNT) * 100);
+    loaderBar.style.width = pct + "%";
+    loaderPct.textContent = "جارٍ التحميل " + toArabicDigits(pct) + "٪";
+    if (loadedCount >= FRAME_COUNT && !ready) {
+      ready = true;
+      onReady();
+    }
+  }
+
+  function onReady() {
+    resizeCanvas();
+    drawFrameByIndex(0);
+    loader.style.opacity = "0";
+    setTimeout(function () {
+      loader.style.display = "none";
+    }, 750);
+    startLoop();
+    onScroll();
+  }
+
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+  }
+
+  /* Contain fit, then fill leftover margin by stretching the frame's own
+     outer edge pixels so there is never a seam, blur, or crop. */
+  function drawFrame(img) {
+    var cw = canvas.width, ch = canvas.height;
+    var iw = img.naturalWidth || imgNativeW;
+    var ih = img.naturalHeight || imgNativeH;
+
+    var scale = Math.min(cw / iw, ch / ih);
+    var dw = iw * scale;
+    var dh = ih * scale;
+    var dx = (cw - dw) / 2;
+    var dy = (ch - dh) / 2;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    if (dy > 0.5) {
+      if (img._edgeTop) {
+        ctx.drawImage(img._edgeTop, 0, 0, img._edgeTop.width, 1, 0, 0, cw, dy + 1);
+        ctx.drawImage(img._edgeBottom, 0, 0, img._edgeBottom.width, 1, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+      } else {
+        ctx.drawImage(img, 0, 0, iw, 2, 0, 0, cw, dy + 1);
+        ctx.drawImage(img, 0, ih - 2, iw, 2, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+      }
+    }
+    if (dx > 0.5) {
+      if (img._edgeLeft) {
+        ctx.drawImage(img._edgeLeft, 0, 0, 1, img._edgeLeft.height, 0, 0, dx + 1, ch);
+        ctx.drawImage(img._edgeRight, 0, 0, 1, img._edgeRight.height, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+      } else {
+        ctx.drawImage(img, 0, 0, 2, ih, 0, 0, dx + 1, ch);
+        ctx.drawImage(img, iw - 2, 0, 2, ih, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+      }
+    }
+
+    ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
+  }
+
+  function drawFrameByIndex(i) {
+    var idx = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(i)));
+    var img = images[idx];
+    if (img && img.complete && img.naturalWidth) {
+      drawFrame(img);
+      lastDrawn = idx;
+    }
+  }
+
+  var lastDrawn = -1;
+  var currentFrame = 0;
+  var targetFrame = 0;
+
+  function onScroll() {
+    var scrollSpace = document.body.scrollHeight - window.innerHeight;
+    var progress = scrollSpace > 0 ? window.scrollY / scrollSpace : 0;
+    progress = Math.max(0, Math.min(1, progress));
+    targetFrame = progress * (FRAME_COUNT - 1);
+    updatePanels(progress);
+  }
+
+  function startLoop() {
+    function tick() {
+      var delta = targetFrame - currentFrame;
+      if (Math.abs(delta) < 0.02) {
+        currentFrame = targetFrame;
+      } else {
+        currentFrame += delta * 0.12;
+      }
+      var rounded = Math.round(currentFrame);
+      if (rounded !== lastDrawn) {
+        drawFrameByIndex(currentFrame);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* smoothstep fade helper: fades in over [inStart,inEnd], holds, fades
+     out over [outStart,outEnd]. Pass null outStart to hold to the end. */
+  function fade(p, inStart, inEnd, outStart, outEnd) {
+    var v = 1;
+    if (inEnd > inStart) {
+      v = Math.min(v, clamp01((p - inStart) / (inEnd - inStart)));
+    } else if (p < inStart) {
+      v = 0;
+    }
+    if (outStart !== null) {
+      if (outEnd > outStart) {
+        v = Math.min(v, clamp01(1 - (p - outStart) / (outEnd - outStart)));
+      } else if (p > outStart) {
+        v = 0;
+      }
+    }
+    return smooth(v);
+  }
+
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function smooth(x) { return x * x * (3 - 2 * x); }
+
+  var hero = document.getElementById("hero");
+  var f1 = document.getElementById("feature1");
+  var f2 = document.getElementById("feature2");
+  var f3 = document.getElementById("feature3");
+  var realWeddings = document.getElementById("realWeddings");
+  var cta = document.getElementById("cta");
+  var brandmark = document.getElementById("brandmark");
+  var wash1 = document.getElementById("wash1");
+  var wash2 = document.getElementById("wash2");
+  var wash3 = document.getElementById("wash3");
+  var washReal = document.getElementById("washReal");
+  var washCta = document.getElementById("washCta");
+  var ctaButton = document.getElementById("ctaButton");
+
+  function setPanel(el, opacity, liftPx) {
+    el.style.opacity = opacity;
+    el.style.transform = "translateY(" + (liftPx || 0) + "px)";
+    el.style.pointerEvents = opacity > 0.6 ? "auto" : "none";
+  }
+
+  function updatePanels(p) {
+    var heroOp = fade(p, 0, 0, 0.06, 0.11);
+    setPanel(hero, heroOp, (1 - heroOp) * -18);
+
+    var f1Op = fade(p, 0.14, 0.19, 0.24, 0.29);
+    setPanel(f1, f1Op, (1 - f1Op) * 22);
+
+    var f2Op = fade(p, 0.32, 0.37, 0.42, 0.47);
+    setPanel(f2, f2Op, (1 - f2Op) * 22);
+
+    var f3Op = fade(p, 0.50, 0.55, 0.60, 0.65);
+    setPanel(f3, f3Op, (1 - f3Op) * 22);
+
+    var realOp = fade(p, 0.68, 0.74, 0.85, 0.90);
+    setPanel(realWeddings, realOp, (1 - realOp) * 22);
+
+    var ctaOp = fade(p, 0.92, 0.98, null, 1);
+    setPanel(cta, ctaOp, (1 - ctaOp) * 18);
+    ctaButton.style.pointerEvents = ctaOp > 0.5 ? "auto" : "none";
+
+    var markOp = Math.max(0, 1 - heroOp) * (1 - fade(p, 0.92, 0.98, null, 1));
+    brandmark.style.opacity = clamp01(markOp * 0.9);
+
+    wash1.style.opacity = Math.max(f1Op, heroOp * 0.9);
+    wash2.style.opacity = f2Op;
+    wash3.style.opacity = f3Op;
+    washReal.style.opacity = realOp;
+    washCta.style.opacity = ctaOp;
+  }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeCanvas();
+      drawFrameByIndex(currentFrame);
+    }, 100);
+  });
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  preload();
+})();
+</script>
+</body>
+</html>
