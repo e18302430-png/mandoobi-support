@@ -30,7 +30,7 @@
   }
 
   body {
-    height: 600vh;
+    height: 700vh;
   }
 
   h1, h2, .serif {
@@ -88,6 +88,11 @@
     transform: translateX(-50%);
     width: min(90vw, 980px);
     background: radial-gradient(ellipse at center, rgba(8,4,4,0.68) 0%, rgba(8,4,4,0.4) 45%, rgba(8,4,4,0) 75%);
+  }
+
+  #washReal {
+    width: min(96vw, 1300px);
+    background: radial-gradient(ellipse at center, rgba(8,4,4,0.75) 0%, rgba(8,4,4,0.5) 50%, rgba(8,4,4,0) 78%);
   }
 
   .panel {
@@ -251,6 +256,59 @@
     transform: translateY(-2px);
   }
 
+  #realWeddings {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  #realWeddings h2 {
+    font-size: clamp(1.9rem, 4.4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.12;
+    margin: 0.5rem 0 0;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.55);
+  }
+
+  #realWeddings p {
+    margin: 1rem 0 0;
+    max-width: 46ch;
+    font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.86);
+  }
+
+  .gallery-strip {
+    display: flex;
+    gap: 1.1rem;
+    margin-top: 2.4rem;
+    max-width: 94vw;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 0.3rem 0.2rem 1rem;
+    scrollbar-width: none;
+  }
+
+  .gallery-strip::-webkit-scrollbar { display: none; }
+
+  .gallery-strip img {
+    height: min(42vh, 360px);
+    width: auto;
+    max-width: 78vw;
+    border-radius: 16px;
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    object-fit: cover;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  @media (max-width: 640px) {
+    .gallery-strip img { height: 34vh; }
+  }
+
   .brandmark {
     position: absolute;
     top: 4vh;
@@ -331,6 +389,7 @@
   <div class="wash left" id="wash1"></div>
   <div class="wash right" id="wash2"></div>
   <div class="wash left" id="wash3"></div>
+  <div class="wash center" id="washReal"></div>
   <div class="wash center" id="washCta"></div>
 
   <div class="brandmark" id="brandmark">Gigi Flowers</div>
@@ -364,6 +423,18 @@
     <p class="eyebrow">Delivery</p>
     <h2>Fresh to Your Door, Same Day</h2>
     <p>Order before three in the afternoon and your flowers arrive before dinner, wrapped as beautifully as they bloom.</p>
+  </div>
+
+  <div class="panel align-center" id="realWeddings">
+    <p class="eyebrow">Real Weddings</p>
+    <h2>Halls We Have Dressed in Petals</h2>
+    <p>A glimpse of real Gigi Flowers venues, styled from the entrance carpet to the last centerpiece.</p>
+    <div class="gallery-strip">
+      <img src="gallery/venue-aisle.jpg" alt="Rose carpet aisle beneath crystal chandeliers, styled by Gigi Flowers" loading="lazy" />
+      <img src="gallery/venue-ballroom.jpg" alt="Full ballroom reception dressed in blush and gold by Gigi Flowers" loading="lazy" />
+      <img src="gallery/venue-wall.jpg" alt="Rose gold striped lounge wall with floral accents" loading="lazy" />
+      <img src="gallery/venue-centerpiece.jpg" alt="Hand tied rose centerpiece detail on a reception table" loading="lazy" />
+    </div>
   </div>
 
   <div class="panel align-center" id="cta">
@@ -605,11 +676,13 @@
   var f1 = document.getElementById("feature1");
   var f2 = document.getElementById("feature2");
   var f3 = document.getElementById("feature3");
+  var realWeddings = document.getElementById("realWeddings");
   var cta = document.getElementById("cta");
   var brandmark = document.getElementById("brandmark");
   var wash1 = document.getElementById("wash1");
   var wash2 = document.getElementById("wash2");
   var wash3 = document.getElementById("wash3");
+  var washReal = document.getElementById("washReal");
   var washCta = document.getElementById("washCta");
   var ctaButton = document.getElementById("ctaButton");
 
@@ -620,28 +693,32 @@
   }
 
   function updatePanels(p) {
-    var heroOp = fade(p, 0, 0, 0.08, 0.17);
+    var heroOp = fade(p, 0, 0, 0.06, 0.11);
     setPanel(hero, heroOp, (1 - heroOp) * -18);
 
-    var f1Op = fade(p, 0.20, 0.27, 0.36, 0.42);
+    var f1Op = fade(p, 0.14, 0.19, 0.24, 0.29);
     setPanel(f1, f1Op, (1 - f1Op) * 22);
 
-    var f2Op = fade(p, 0.44, 0.51, 0.60, 0.66);
+    var f2Op = fade(p, 0.32, 0.37, 0.42, 0.47);
     setPanel(f2, f2Op, (1 - f2Op) * 22);
 
-    var f3Op = fade(p, 0.68, 0.75, 0.83, 0.88);
+    var f3Op = fade(p, 0.50, 0.55, 0.60, 0.65);
     setPanel(f3, f3Op, (1 - f3Op) * 22);
 
-    var ctaOp = fade(p, 0.90, 0.98, null, 1);
+    var realOp = fade(p, 0.68, 0.74, 0.85, 0.90);
+    setPanel(realWeddings, realOp, (1 - realOp) * 22);
+
+    var ctaOp = fade(p, 0.92, 0.98, null, 1);
     setPanel(cta, ctaOp, (1 - ctaOp) * 18);
     ctaButton.style.pointerEvents = ctaOp > 0.5 ? "auto" : "none";
 
-    var markOp = Math.max(0, 1 - heroOp) * (1 - fade(p, 0.90, 0.98, null, 1));
+    var markOp = Math.max(0, 1 - heroOp) * (1 - fade(p, 0.92, 0.98, null, 1));
     brandmark.style.opacity = clamp01(markOp * 0.9);
 
     wash1.style.opacity = Math.max(f1Op, heroOp * 0.9);
     wash2.style.opacity = f2Op;
     wash3.style.opacity = f3Op;
+    washReal.style.opacity = realOp;
     washCta.style.opacity = ctaOp;
   }
 
