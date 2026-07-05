@@ -405,6 +405,7 @@
             imgNativeW = img.naturalWidth || imgNativeW;
             imgNativeH = img.naturalHeight || imgNativeH;
           }
+          buildEdgeStrips(img);
           updateLoader();
         };
         img.onerror = function () {
@@ -415,6 +416,63 @@
         images[idx] = img;
       })(i);
     }
+  }
+
+  /* Precompute soft, averaged versions of each edge (top/bottom/left/right)
+     once per frame at load time. Stretching these smoothed strips instead
+     of a raw sliver of pixels avoids harsh vertical/horizontal banding when
+     the leftover margin is large (e.g. a tall phone screen), while still
+     being a true extension of the frame's own edge colors, never a flat
+     fill and never a blur of the visible frame itself. */
+  function buildEdgeStrips(img) {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var bandRows = Math.max(2, Math.round(ih * 0.045));
+    var bandCols = Math.max(2, Math.round(iw * 0.045));
+
+    function downsample(drawFn, w0, h0) {
+      var c = document.createElement("canvas");
+      c.width = w0;
+      c.height = h0;
+      var cx = c.getContext("2d");
+      cx.imageSmoothingEnabled = true;
+      if (cx.imageSmoothingQuality) cx.imageSmoothingQuality = "high";
+      drawFn(cx, c);
+      var mid = document.createElement("canvas");
+      var midW = w0 > 1 ? Math.max(1, Math.round(w0 / 4)) : 1;
+      var midH = h0 > 1 ? Math.max(1, Math.round(h0 / 4)) : 1;
+      mid.width = midW;
+      mid.height = midH;
+      var mx = mid.getContext("2d");
+      mx.imageSmoothingEnabled = true;
+      if (mx.imageSmoothingQuality) mx.imageSmoothingQuality = "high";
+      mx.drawImage(c, 0, 0, w0, h0, 0, 0, midW, midH);
+      var out = document.createElement("canvas");
+      var outW = midW > 1 ? Math.max(1, Math.round(midW / 4)) : 1;
+      var outH = midH > 1 ? Math.max(1, Math.round(midH / 4)) : 1;
+      out.width = outW;
+      out.height = outH;
+      var ox = out.getContext("2d");
+      ox.imageSmoothingEnabled = true;
+      if (ox.imageSmoothingQuality) ox.imageSmoothingQuality = "high";
+      ox.drawImage(mid, 0, 0, midW, midH, 0, 0, outW, outH);
+      return out;
+    }
+
+    img._edgeTop = downsample(function (cx) {
+      cx.drawImage(img, 0, 0, iw, bandRows, 0, 0, iw, 1);
+    }, iw, 1);
+
+    img._edgeBottom = downsample(function (cx) {
+      cx.drawImage(img, 0, ih - bandRows, iw, bandRows, 0, 0, iw, 1);
+    }, iw, 1);
+
+    img._edgeLeft = downsample(function (cx) {
+      cx.drawImage(img, 0, 0, bandCols, ih, 0, 0, 1, ih);
+    }, 1, ih);
+
+    img._edgeRight = downsample(function (cx) {
+      cx.drawImage(img, iw - bandCols, 0, bandCols, ih, 0, 0, 1, ih);
+    }, 1, ih);
   }
 
   function updateLoader() {
@@ -461,15 +519,23 @@
 
     ctx.clearRect(0, 0, cw, ch);
 
-    var edge = 2;
-
     if (dy > 0.5) {
-      ctx.drawImage(img, 0, 0, iw, edge, 0, 0, cw, dy + 1);
-      ctx.drawImage(img, 0, ih - edge, iw, edge, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+      if (img._edgeTop) {
+        ctx.drawImage(img._edgeTop, 0, 0, img._edgeTop.width, 1, 0, 0, cw, dy + 1);
+        ctx.drawImage(img._edgeBottom, 0, 0, img._edgeBottom.width, 1, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+      } else {
+        ctx.drawImage(img, 0, 0, iw, 2, 0, 0, cw, dy + 1);
+        ctx.drawImage(img, 0, ih - 2, iw, 2, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+      }
     }
     if (dx > 0.5) {
-      ctx.drawImage(img, 0, 0, edge, ih, 0, 0, dx + 1, ch);
-      ctx.drawImage(img, iw - edge, 0, edge, ih, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+      if (img._edgeLeft) {
+        ctx.drawImage(img._edgeLeft, 0, 0, 1, img._edgeLeft.height, 0, 0, dx + 1, ch);
+        ctx.drawImage(img._edgeRight, 0, 0, 1, img._edgeRight.height, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+      } else {
+        ctx.drawImage(img, 0, 0, 2, ih, 0, 0, dx + 1, ch);
+        ctx.drawImage(img, iw - 2, 0, 2, ih, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+      }
     }
 
     ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
