@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Gigi Flowers — Step Into Full Bloom</title>
-<meta name="description" content="Gigi Flowers is a flagship flower atelier. Enter our boutique, watch the petals fall, and discover bouquets composed by hand." />
+<title>جيجي فلاورز | ادخلي عالماً في أوج التفتّح</title>
+<meta name="description" content="جيجي فلاورز، أتيليه أزهار فاخر في المملكة العربية السعودية. ادخلي متجرنا، شاهدي البتلات تتساقط، واكتشفي باقات مصممة يدوياً." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
 
 <style>
   :root {
@@ -25,7 +25,7 @@
     padding: 0;
     background: #0c0808;
     color: var(--cream);
-    font-family: "Inter", sans-serif;
+    font-family: "Tajawal", sans-serif;
     overflow-x: hidden;
   }
 
@@ -34,7 +34,7 @@
   }
 
   h1, h2, .serif {
-    font-family: "Fraunces", serif;
+    font-family: "Amiri", serif;
   }
 
   #stage {
@@ -97,8 +97,6 @@
 
   .panel {
     position: absolute;
-    left: 0;
-    right: 0;
     display: flex;
     flex-direction: column;
     padding: 0 7vw;
@@ -106,9 +104,12 @@
     pointer-events: none;
   }
 
-  .panel.align-left { align-items: flex-start; text-align: left; }
-  .panel.align-right { align-items: flex-end; text-align: right; }
-  .panel.align-center { align-items: center; text-align: center; }
+  /* left/right are explicit and mutually exclusive (never both set) so the
+     physical side a panel sits on stays fixed no matter the text direction;
+     only text-align controls how the Arabic copy reads inside that box. */
+  .panel.align-left { left: 0; right: auto; text-align: right; }
+  .panel.align-right { right: 0; left: auto; text-align: right; }
+  .panel.align-center { left: 0; right: 0; align-items: center; text-align: center; }
 
   #hero {
     top: 0;
@@ -118,9 +119,8 @@
   }
 
   .eyebrow {
-    font-size: 0.78rem;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
     color: var(--gold);
     margin: 0 0 0.9rem;
     font-weight: 500;
@@ -153,9 +153,8 @@
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
     color: rgba(247,237,228,0.75);
   }
 
@@ -178,8 +177,6 @@
     max-width: 30rem;
   }
 
-  .feature.align-right { right: 0; left: auto; }
-
   .feature h2 {
     font-size: clamp(1.8rem, 3.6vw, 2.8rem);
     font-weight: 400;
@@ -198,10 +195,10 @@
   }
 
   .feature .index {
-    font-family: "Fraunces", serif;
-    font-size: 0.85rem;
+    font-family: "Amiri", serif;
+    font-size: 0.95rem;
     color: var(--gold);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.02em;
     margin-bottom: 0.4rem;
   }
 
@@ -240,10 +237,10 @@
     border: 1px solid rgba(247,237,228,0.5);
     background: rgba(247,237,228,0.06);
     color: var(--cream);
-    font-family: "Inter", sans-serif;
-    font-size: 0.92rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: "Tajawal", sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
     text-decoration: none;
     backdrop-filter: blur(6px);
     transition: background 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
@@ -314,13 +311,21 @@
     top: 4vh;
     left: 50%;
     transform: translateX(-50%);
-    font-family: "Fraunces", serif;
-    font-size: 0.95rem;
-    letter-spacing: 0.34em;
-    text-transform: uppercase;
+    text-align: center;
+    font-family: "Amiri", serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
     color: rgba(247,237,228,0.85);
     opacity: 0;
     text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+
+  .brandmark-sub {
+    margin-top: 0.35rem;
+    font-family: "Tajawal", sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+    color: rgba(247,237,228,0.7);
   }
 
   #loader {
@@ -337,10 +342,9 @@
   }
 
   #loader .mark {
-    font-family: "Fraunces", serif;
-    font-size: 1.4rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    font-family: "Amiri", serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
     color: var(--cream);
   }
 
@@ -361,15 +365,14 @@
   }
 
   #loader .pct {
-    font-size: 0.7rem;
-    letter-spacing: 0.24em;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
     color: rgba(247,237,228,0.6);
   }
 
   @media (max-width: 640px) {
     .panel { padding: 0 6vw; }
     .feature { max-width: 90vw; }
-    .feature.align-right { text-align: left; align-items: flex-start; }
     .wash { width: 90vw; }
   }
 </style>
@@ -377,9 +380,9 @@
 <body>
 
 <div id="loader">
-  <div class="mark">Gigi Flowers</div>
+  <div class="mark">جيجي فلاورز</div>
   <div class="bar"><span id="loaderBar"></span></div>
-  <div class="pct" id="loaderPct">Loading 0%</div>
+  <div class="pct" id="loaderPct">جارٍ التحميل ٠٪</div>
 </div>
 
 <div id="stage">
@@ -392,56 +395,59 @@
   <div class="wash center" id="washReal"></div>
   <div class="wash center" id="washCta"></div>
 
-  <div class="brandmark" id="brandmark">Gigi Flowers</div>
+  <div class="brandmark" id="brandmark">
+    <div>جيجي فلاورز</div>
+    <div class="brandmark-sub">🇸🇦 المملكة العربية السعودية</div>
+  </div>
 
   <div class="panel align-left" id="hero">
-    <p class="eyebrow">Gigi Flowers — Flagship Atelier</p>
-    <h1>Step Into a World in Full Bloom</h1>
-    <p>An entrance carried on falling petals, where every arrangement is composed by hand and every guest is greeted like a bride.</p>
+    <p class="eyebrow">جيجي فلاورز، أتيليه الأزهار الفاخر</p>
+    <h1>ادخلي عالماً في أوج التفتّح</h1>
+    <p>مدخل تحمله بتلات الورد المتساقطة، حيث تُصاغ كل تنسيقة بأيدٍ خبيرة، ويُستقبل كل ضيف كأنه العروس.</p>
     <div class="scroll-hint">
-      <span>Scroll</span>
+      <span>مرري للأسفل</span>
       <span class="stem"></span>
     </div>
   </div>
 
   <div class="panel align-left feature" id="feature1">
-    <p class="index">One</p>
-    <p class="eyebrow">Artistry</p>
-    <h2>Hand Tied, Never Rushed</h2>
-    <p>Every stem is gathered from the morning market and shaped by our florists within hours of arrival, so nothing you receive has waited to be beautiful.</p>
+    <p class="index">الأولى</p>
+    <p class="eyebrow">الحرفية</p>
+    <h2>تُصنع يدوياً، بلا تسرّع</h2>
+    <p>كل ساق تُجمع من سوق الصباح وتُشكَّل على يد متخصصينا خلال ساعات من وصولها، فلا شيء يصلكِ وقد انتظر ليكون جميلاً.</p>
   </div>
 
   <div class="panel align-right feature" id="feature2">
-    <p class="index">Two</p>
-    <p class="eyebrow">Occasions</p>
-    <h2>Weddings Dressed in Petals</h2>
-    <p>From the entrance arch to the last table setting, our team turns a venue into a garden built for one unforgettable evening.</p>
+    <p class="index">الثانية</p>
+    <p class="eyebrow">المناسبات</p>
+    <h2>أفراح تتزيّن بالورود</h2>
+    <p>من قوس المدخل حتى آخر تنسيقة على الطاولة، يحوّل فريقنا القاعة إلى حديقة لأمسية لا تُنسى.</p>
   </div>
 
   <div class="panel align-left feature" id="feature3">
-    <p class="index">Three</p>
-    <p class="eyebrow">Delivery</p>
-    <h2>Fresh to Your Door, Same Day</h2>
-    <p>Order before three in the afternoon and your flowers arrive before dinner, wrapped as beautifully as they bloom.</p>
+    <p class="index">الثالثة</p>
+    <p class="eyebrow">التوصيل</p>
+    <h2>طازجة إلى بابكِ في نفس اليوم</h2>
+    <p>اطلبي قبل الساعة الثالثة عصراً، وتصلكِ الأزهار قبل العشاء، ملفوفة بجمال يوازي تفتّحها.</p>
   </div>
 
   <div class="panel align-center" id="realWeddings">
-    <p class="eyebrow">Real Weddings</p>
-    <h2>Halls We Have Dressed in Petals</h2>
-    <p>A glimpse of real Gigi Flowers venues, styled from the entrance carpet to the last centerpiece.</p>
+    <p class="eyebrow">أفراح حقيقية</p>
+    <h2>قاعات زيّناها بالورد</h2>
+    <p>لمحة من قاعات جيجي فلاورز الحقيقية، بتنسيق يمتد من سجادة المدخل حتى آخر تفصيلة على الطاولة.</p>
     <div class="gallery-strip">
-      <img src="gallery/venue-aisle.jpg" alt="Rose carpet aisle beneath crystal chandeliers, styled by Gigi Flowers" loading="lazy" />
-      <img src="gallery/venue-ballroom.jpg" alt="Full ballroom reception dressed in blush and gold by Gigi Flowers" loading="lazy" />
-      <img src="gallery/venue-wall.jpg" alt="Rose gold striped lounge wall with floral accents" loading="lazy" />
-      <img src="gallery/venue-centerpiece.jpg" alt="Hand tied rose centerpiece detail on a reception table" loading="lazy" />
+      <img src="gallery/venue-aisle.jpg" alt="سجادة وردية أسفل ثريات كريستالية من تنسيق جيجي فلاورز" loading="lazy" />
+      <img src="gallery/venue-ballroom.jpg" alt="قاعة أفراح كاملة بتنسيق وردي وذهبي من جيجي فلاورز" loading="lazy" />
+      <img src="gallery/venue-wall.jpg" alt="جدار مخطط بالذهبي الوردي مع لمسات ورد" loading="lazy" />
+      <img src="gallery/venue-centerpiece.jpg" alt="تفصيلة وسط طاولة من ورد مصنوع يدوياً" loading="lazy" />
     </div>
   </div>
 
   <div class="panel align-center" id="cta">
-    <p class="eyebrow">Gigi Flowers</p>
-    <h2>Your Bouquet Is Waiting</h2>
-    <p>Walk through our doors, in person or online, and let a thousand petals greet you first.</p>
-    <a class="cta-button" href="#" id="ctaButton">Shop the Collection</a>
+    <p class="eyebrow">جيجي فلاورز</p>
+    <h2>باقتكِ بانتظارك</h2>
+    <p>ادخلي من بابنا، حضورياً أو عبر الإنترنت، ودعي ألف بتلة ترحب بكِ أولاً.</p>
+    <a class="cta-button" href="#" id="ctaButton">تسوّقي المجموعة</a>
   </div>
 </div>
 
@@ -546,10 +552,17 @@
     }, 1, ih);
   }
 
+  var ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  function toArabicDigits(n) {
+    return String(n).replace(/[0-9]/g, function (d) {
+      return ARABIC_DIGITS[+d];
+    });
+  }
+
   function updateLoader() {
     var pct = Math.round((loadedCount / FRAME_COUNT) * 100);
     loaderBar.style.width = pct + "%";
-    loaderPct.textContent = "Loading " + pct + "%";
+    loaderPct.textContent = "جارٍ التحميل " + toArabicDigits(pct) + "٪";
     if (loadedCount >= FRAME_COUNT && !ready) {
       ready = true;
       onReady();
