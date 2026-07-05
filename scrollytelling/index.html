@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Gigi Flowers — Step Into Full Bloom</title>
+<meta name="description" content="Gigi Flowers is a flagship flower atelier. Enter our boutique, watch the petals fall, and discover bouquets composed by hand." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #1c1210;
+    --cream: #f7ede4;
+    --gold: #cda05b;
+    --rose: #7a2f3d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0c0808;
+    color: var(--cream);
+    font-family: "Inter", sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    height: 600vh;
+  }
+
+  h1, h2, .serif {
+    font-family: "Fraunces", serif;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* base vignette for baseline legibility everywhere */
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(8,4,4,0.55) 0%, rgba(8,4,4,0) 16%, rgba(8,4,4,0) 78%, rgba(8,4,4,0.6) 100%);
+  }
+
+  .wash {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: min(60vw, 720px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s linear;
+  }
+
+  .wash.left {
+    left: 0;
+    background: linear-gradient(to right, rgba(8,4,4,0.72) 0%, rgba(8,4,4,0.45) 45%, rgba(8,4,4,0) 100%);
+  }
+
+  .wash.right {
+    right: 0;
+    background: linear-gradient(to left, rgba(8,4,4,0.72) 0%, rgba(8,4,4,0.45) 45%, rgba(8,4,4,0) 100%);
+  }
+
+  .wash.center {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(90vw, 980px);
+    background: radial-gradient(ellipse at center, rgba(8,4,4,0.68) 0%, rgba(8,4,4,0.4) 45%, rgba(8,4,4,0) 75%);
+  }
+
+  .panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 7vw;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel.align-left { align-items: flex-start; text-align: left; }
+  .panel.align-right { align-items: flex-end; text-align: right; }
+  .panel.align-center { align-items: center; text-align: center; }
+
+  #hero {
+    top: 0;
+    height: 100%;
+    justify-content: flex-start;
+    padding-top: 9vh;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 0.9rem;
+    font-weight: 500;
+  }
+
+  #hero h1 {
+    font-size: clamp(2.4rem, 6.2vw, 5.2rem);
+    font-weight: 400;
+    line-height: 1.05;
+    margin: 0;
+    max-width: 15ch;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+  }
+
+  #hero p {
+    margin: 1.4rem 0 0;
+    max-width: 42ch;
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.88);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(247,237,228,0.75);
+  }
+
+  .scroll-hint .stem {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(to bottom, rgba(247,237,228,0.9), transparent);
+    animation: stemPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes stemPulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.9; }
+    50% { transform: scaleY(0.55); opacity: 0.4; }
+  }
+
+  .feature {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    max-width: 30rem;
+  }
+
+  .feature.align-right { right: 0; left: auto; }
+
+  .feature h2 {
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0.5rem 0 0;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+
+  .feature p {
+    margin: 1.1rem 0 0;
+    font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+    font-weight: 300;
+    line-height: 1.65;
+    color: rgba(247,237,228,0.86);
+    max-width: 40ch;
+  }
+
+  .feature .index {
+    font-family: "Fraunces", serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  #cta {
+    top: 0;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  #cta h2 {
+    font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    margin: 0.6rem 0 0;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.55);
+  }
+
+  #cta p {
+    margin: 1.2rem 0 2.2rem;
+    max-width: 40ch;
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(247,237,228,0.88);
+  }
+
+  .cta-button {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1.05rem 2.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(247,237,228,0.5);
+    background: rgba(247,237,228,0.06);
+    color: var(--cream);
+    font-family: "Inter", sans-serif;
+    font-size: 0.92rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    backdrop-filter: blur(6px);
+    transition: background 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+  }
+
+  .cta-button:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1c1210;
+    transform: translateY(-2px);
+  }
+
+  .brandmark {
+    position: absolute;
+    top: 4vh;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: "Fraunces", serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(247,237,228,0.85);
+    opacity: 0;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #0c0808;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    transition: opacity 0.7s ease;
+  }
+
+  #loader .mark {
+    font-family: "Fraunces", serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+
+  #loader .bar {
+    width: 220px;
+    height: 1px;
+    background: rgba(247,237,228,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #loader .bar span {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: var(--gold);
+    transition: width 0.15s ease;
+  }
+
+  #loader .pct {
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    color: rgba(247,237,228,0.6);
+  }
+
+  @media (max-width: 640px) {
+    .panel { padding: 0 6vw; }
+    .feature { max-width: 90vw; }
+    .feature.align-right { text-align: left; align-items: flex-start; }
+    .wash { width: 90vw; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="mark">Gigi Flowers</div>
+  <div class="bar"><span id="loaderBar"></span></div>
+  <div class="pct" id="loaderPct">Loading 0%</div>
+</div>
+
+<div id="stage">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+
+  <div class="wash left" id="wash1"></div>
+  <div class="wash right" id="wash2"></div>
+  <div class="wash left" id="wash3"></div>
+  <div class="wash center" id="washCta"></div>
+
+  <div class="brandmark" id="brandmark">Gigi Flowers</div>
+
+  <div class="panel align-left" id="hero">
+    <p class="eyebrow">Gigi Flowers — Flagship Atelier</p>
+    <h1>Step Into a World in Full Bloom</h1>
+    <p>An entrance carried on falling petals, where every arrangement is composed by hand and every guest is greeted like a bride.</p>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <span class="stem"></span>
+    </div>
+  </div>
+
+  <div class="panel align-left feature" id="feature1">
+    <p class="index">One</p>
+    <p class="eyebrow">Artistry</p>
+    <h2>Hand Tied, Never Rushed</h2>
+    <p>Every stem is gathered from the morning market and shaped by our florists within hours of arrival, so nothing you receive has waited to be beautiful.</p>
+  </div>
+
+  <div class="panel align-right feature" id="feature2">
+    <p class="index">Two</p>
+    <p class="eyebrow">Occasions</p>
+    <h2>Weddings Dressed in Petals</h2>
+    <p>From the entrance arch to the last table setting, our team turns a venue into a garden built for one unforgettable evening.</p>
+  </div>
+
+  <div class="panel align-left feature" id="feature3">
+    <p class="index">Three</p>
+    <p class="eyebrow">Delivery</p>
+    <h2>Fresh to Your Door, Same Day</h2>
+    <p>Order before three in the afternoon and your flowers arrive before dinner, wrapped as beautifully as they bloom.</p>
+  </div>
+
+  <div class="panel align-center" id="cta">
+    <p class="eyebrow">Gigi Flowers</p>
+    <h2>Your Bouquet Is Waiting</h2>
+    <p>Walk through our doors, in person or online, and let a thousand petals greet you first.</p>
+    <a class="cta-button" href="#" id="ctaButton">Shop the Collection</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var FRAME_COUNT = 125;
+  var FRAME_PATH = function (i) {
+    return "frames/frame_" + String(i).padStart(4, "0") + ".jpg";
+  };
+
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var loader = document.getElementById("loader");
+  var loaderBar = document.getElementById("loaderBar");
+  var loaderPct = document.getElementById("loaderPct");
+
+  var images = new Array(FRAME_COUNT);
+  var loadedCount = 0;
+  var ready = false;
+
+  var imgNativeW = 832, imgNativeH = 464;
+
+  function preload() {
+    for (var i = 0; i < FRAME_COUNT; i++) {
+      (function (idx) {
+        var img = new Image();
+        img.onload = function () {
+          loadedCount++;
+          if (idx === 0) {
+            imgNativeW = img.naturalWidth || imgNativeW;
+            imgNativeH = img.naturalHeight || imgNativeH;
+          }
+          updateLoader();
+        };
+        img.onerror = function () {
+          loadedCount++;
+          updateLoader();
+        };
+        img.src = FRAME_PATH(idx + 1);
+        images[idx] = img;
+      })(i);
+    }
+  }
+
+  function updateLoader() {
+    var pct = Math.round((loadedCount / FRAME_COUNT) * 100);
+    loaderBar.style.width = pct + "%";
+    loaderPct.textContent = "Loading " + pct + "%";
+    if (loadedCount >= FRAME_COUNT && !ready) {
+      ready = true;
+      onReady();
+    }
+  }
+
+  function onReady() {
+    resizeCanvas();
+    drawFrameByIndex(0);
+    loader.style.opacity = "0";
+    setTimeout(function () {
+      loader.style.display = "none";
+    }, 750);
+    startLoop();
+    onScroll();
+  }
+
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+  }
+
+  /* Contain fit, then fill leftover margin by stretching the frame's own
+     outer edge pixels so there is never a seam, blur, or crop. */
+  function drawFrame(img) {
+    var cw = canvas.width, ch = canvas.height;
+    var iw = img.naturalWidth || imgNativeW;
+    var ih = img.naturalHeight || imgNativeH;
+
+    var scale = Math.min(cw / iw, ch / ih);
+    var dw = iw * scale;
+    var dh = ih * scale;
+    var dx = (cw - dw) / 2;
+    var dy = (ch - dh) / 2;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    var edge = 2;
+
+    if (dy > 0.5) {
+      ctx.drawImage(img, 0, 0, iw, edge, 0, 0, cw, dy + 1);
+      ctx.drawImage(img, 0, ih - edge, iw, edge, 0, dy + dh - 1, cw, ch - (dy + dh) + 1);
+    }
+    if (dx > 0.5) {
+      ctx.drawImage(img, 0, 0, edge, ih, 0, 0, dx + 1, ch);
+      ctx.drawImage(img, iw - edge, 0, edge, ih, dx + dw - 1, 0, cw - (dx + dw) + 1, ch);
+    }
+
+    ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
+  }
+
+  function drawFrameByIndex(i) {
+    var idx = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(i)));
+    var img = images[idx];
+    if (img && img.complete && img.naturalWidth) {
+      drawFrame(img);
+      lastDrawn = idx;
+    }
+  }
+
+  var lastDrawn = -1;
+  var currentFrame = 0;
+  var targetFrame = 0;
+
+  function onScroll() {
+    var scrollSpace = document.body.scrollHeight - window.innerHeight;
+    var progress = scrollSpace > 0 ? window.scrollY / scrollSpace : 0;
+    progress = Math.max(0, Math.min(1, progress));
+    targetFrame = progress * (FRAME_COUNT - 1);
+    updatePanels(progress);
+  }
+
+  function startLoop() {
+    function tick() {
+      var delta = targetFrame - currentFrame;
+      if (Math.abs(delta) < 0.02) {
+        currentFrame = targetFrame;
+      } else {
+        currentFrame += delta * 0.12;
+      }
+      var rounded = Math.round(currentFrame);
+      if (rounded !== lastDrawn) {
+        drawFrameByIndex(currentFrame);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* smoothstep fade helper: fades in over [inStart,inEnd], holds, fades
+     out over [outStart,outEnd]. Pass null outStart to hold to the end. */
+  function fade(p, inStart, inEnd, outStart, outEnd) {
+    var v = 1;
+    if (inEnd > inStart) {
+      v = Math.min(v, clamp01((p - inStart) / (inEnd - inStart)));
+    } else if (p < inStart) {
+      v = 0;
+    }
+    if (outStart !== null) {
+      if (outEnd > outStart) {
+        v = Math.min(v, clamp01(1 - (p - outStart) / (outEnd - outStart)));
+      } else if (p > outStart) {
+        v = 0;
+      }
+    }
+    return smooth(v);
+  }
+
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function smooth(x) { return x * x * (3 - 2 * x); }
+
+  var hero = document.getElementById("hero");
+  var f1 = document.getElementById("feature1");
+  var f2 = document.getElementById("feature2");
+  var f3 = document.getElementById("feature3");
+  var cta = document.getElementById("cta");
+  var brandmark = document.getElementById("brandmark");
+  var wash1 = document.getElementById("wash1");
+  var wash2 = document.getElementById("wash2");
+  var wash3 = document.getElementById("wash3");
+  var washCta = document.getElementById("washCta");
+  var ctaButton = document.getElementById("ctaButton");
+
+  function setPanel(el, opacity, liftPx) {
+    el.style.opacity = opacity;
+    el.style.transform = "translateY(" + (liftPx || 0) + "px)";
+    el.style.pointerEvents = opacity > 0.6 ? "auto" : "none";
+  }
+
+  function updatePanels(p) {
+    var heroOp = fade(p, 0, 0, 0.08, 0.17);
+    setPanel(hero, heroOp, (1 - heroOp) * -18);
+
+    var f1Op = fade(p, 0.20, 0.27, 0.36, 0.42);
+    setPanel(f1, f1Op, (1 - f1Op) * 22);
+
+    var f2Op = fade(p, 0.44, 0.51, 0.60, 0.66);
+    setPanel(f2, f2Op, (1 - f2Op) * 22);
+
+    var f3Op = fade(p, 0.68, 0.75, 0.83, 0.88);
+    setPanel(f3, f3Op, (1 - f3Op) * 22);
+
+    var ctaOp = fade(p, 0.90, 0.98, null, 1);
+    setPanel(cta, ctaOp, (1 - ctaOp) * 18);
+    ctaButton.style.pointerEvents = ctaOp > 0.5 ? "auto" : "none";
+
+    var markOp = Math.max(0, 1 - heroOp) * (1 - fade(p, 0.90, 0.98, null, 1));
+    brandmark.style.opacity = clamp01(markOp * 0.9);
+
+    wash1.style.opacity = Math.max(f1Op, heroOp * 0.9);
+    wash2.style.opacity = f2Op;
+    wash3.style.opacity = f3Op;
+    washCta.style.opacity = ctaOp;
+  }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeCanvas();
+      drawFrameByIndex(currentFrame);
+    }, 100);
+  });
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  preload();
+})();
+</script>
+</body>
+</html>
