@@ -12,10 +12,10 @@ export async function PATCH(
   if (status !== "approved" && status !== "rejected") {
     return NextResponse.json({ error: "حالة غير صالحة" }, { status: 400 });
   }
-  if (!getReport(id)) {
+  if (!(await getReport(id))) {
     return NextResponse.json({ error: "البلاغ غير موجود" }, { status: 404 });
   }
 
-  const report = reviewReport(id, status, reviewer || "ضابط الارتباط");
+  const report = await reviewReport(id, status, reviewer || "ضابط الارتباط");
   return NextResponse.json({ report });
 }

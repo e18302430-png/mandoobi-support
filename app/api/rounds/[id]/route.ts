@@ -6,10 +6,10 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const round = getRound(id);
+  const round = await getRound(id);
   if (!round) {
     return NextResponse.json({ error: "الجولة غير موجودة" }, { status: 404 });
   }
-  endRound(id);
-  return NextResponse.json({ round: getRound(id) });
+  await endRound(id);
+  return NextResponse.json({ round: await getRound(id) });
 }

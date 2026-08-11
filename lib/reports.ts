@@ -1,6 +1,4 @@
-import path from "node:path";
-import fs from "node:fs";
-import { getDb, newId, CAPTURES_DIR } from "./db";
+import { getPool, ensureSchema, newId } from "./db";
 import { detectViolation, isDemoMode } from "./detection";
 
 export interface RoundRow {
@@ -26,7 +24,6 @@ export interface ReportRow {
   lng: number | null;
   neighborhood: string;
   street: string | null;
-  image_path: string;
   status: string;
   reviewed_at: string | null;
   reviewer: string | null;
@@ -36,18 +33,20 @@ export interface ReportRow {
   vehicle_label?: string;
 }
 
-export function startRound(input: {
+export async function startRound(input: {
   workerName: string;
   vehicleLabel: string;
   neighborhood: string;
-}): RoundRow {
-  const db = getDb();
+}): Promise<RoundRow> {
+  await ensureSchema();
+  const pool = getPool();
   const id = newId("R");
   const startedAt = new Date().toISOString();
-  db.prepare(
+  await pool.query(
     `INSERT INTO rounds (id, worker_name, vehicle_label, neighborhood, started_at, frames_captured)
-     VALUES (?, ?, ?, ?, ?, 0)`
-  ).run(id, input.workerName, input.vehicleLabel, input.neighborhood, startedAt);
+     VALUES ($1, $2, $3, $4, $5, 0)`,
+    [id, input.workerName, input.vehicleLabel, input.neighborhood, startedAt]
+  );
   return {
     id,
     worker_name: input.workerName,
@@ -59,19 +58,20 @@ export function startRound(input: {
   };
 }
 
-export function endRound(id: string): void {
-  const db = getDb();
-  db.prepare(`UPDATE rounds SET ended_at = ? WHERE id = ?`).run(
+export async function endRound(id: string): Promise<void> {
+  await ensureSchema();
+  const pool = getPool();
+  await pool.query(`UPDATE rounds SET ended_at = $1 WHERE id = $2`, [
     new Date().toISOString(),
-    id
-  );
+    id,
+  ]);
 }
 
-export function getRound(id: string): RoundRow | undefined {
-  const db = getDb();
-  return db.prepare(`SELECT * FROM rounds WHERE id = ?`).get(id) as
-    | RoundRow
-    | undefined;
+export async function getRound(id: string): Promise<RoundRow | undefined> {
+  await ensureSchema();
+  const pool = getPool();
+  const res = await pool.query(`SELECT * FROM rounds WHERE id = $1`, [id]);
+  return res.rows[0] as RoundRow | undefined;
 }
 
 const DUPLICATE_WINDOW_MS = 8000;
@@ -84,13 +84,15 @@ export async function processFrame(input: {
   lng: number | null;
   street: string | null;
 }): Promise<{ violation: boolean; report?: ReportRow; demo: boolean }> {
-  const db = getDb();
-  const round = getRound(input.roundId);
+  await ensureSchema();
+  const pool = getPool();
+  const round = await getRound(input.roundId);
   if (!round) throw new Error("round_not_found");
 
-  db.prepare(
-    `UPDATE rounds SET frames_captured = frames_captured + 1 WHERE id = ?`
-  ).run(input.roundId);
+  await pool.query(
+    `UPDATE rounds SET frames_captured = frames_captured + 1 WHERE id = $1`,
+    [input.roundId]
+  );
 
   const result = await detectViolation(input.imageBase64, input.mediaType);
 
@@ -99,86 +101,102 @@ export async function processFrame(input: {
   }
 
   const cutoff = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
-  const dup = db
-    .prepare(
-      `SELECT id FROM reports
-       WHERE round_id = ? AND domain_code = ? AND issue_label = ? AND created_at > ?
-       ORDER BY created_at DESC LIMIT 1`
-    )
-    .get(input.roundId, result.domainCode, result.issueLabel, cutoff);
+  const dup = await pool.query(
+    `SELECT id FROM reports
+     WHERE round_id = $1 AND domain_code = $2 AND issue_label = $3 AND created_at > $4
+     ORDER BY created_at DESC LIMIT 1`,
+    [input.roundId, result.domainCode, result.issueLabel, cutoff]
+  );
 
-  if (dup) {
+  if ((dup.rowCount ?? 0) > 0) {
     return { violation: false, demo: isDemoMode() };
   }
 
-  const id = newId(round.vehicle_label.replace(/[^A-Za-z0-9]/g, "").slice(0, 6) || "DMM");
-  const createdAt = new Date().toISOString();
-  const imageFileName = `${id}.jpg`;
-  fs.writeFileSync(
-    path.join(CAPTURES_DIR, imageFileName),
-    Buffer.from(input.imageBase64, "base64")
+  const id = newId(
+    round.vehicle_label.replace(/[^A-Za-z0-9]/g, "").slice(0, 6) || "DMM"
   );
+  const createdAt = new Date().toISOString();
+  const imageBuffer = Buffer.from(input.imageBase64, "base64");
 
-  db.prepare(
+  await pool.query(
     `INSERT INTO reports (
       id, round_id, created_at, domain_code, domain_label, issue_label, severity,
-      confidence, lat, lng, neighborhood, street, image_path, status, source, notes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
-  ).run(
-    id,
-    input.roundId,
-    createdAt,
-    result.domainCode,
-    result.domainLabel,
-    result.issueLabel,
-    result.severity,
-    result.confidence,
-    input.lat,
-    input.lng,
-    round.neighborhood,
-    input.street,
-    imageFileName,
-    isDemoMode() ? "demo" : "ai",
-    result.notes
+      confidence, lat, lng, neighborhood, street, image, status, source, notes
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'pending', $14, $15)`,
+    [
+      id,
+      input.roundId,
+      createdAt,
+      result.domainCode,
+      result.domainLabel,
+      result.issueLabel,
+      result.severity,
+      result.confidence,
+      input.lat,
+      input.lng,
+      round.neighborhood,
+      input.street,
+      imageBuffer,
+      isDemoMode() ? "demo" : "ai",
+      result.notes,
+    ]
   );
 
-  const report = db.prepare(`SELECT * FROM reports WHERE id = ?`).get(id) as unknown as ReportRow;
+  const report = await getReport(id);
   return { violation: true, report, demo: isDemoMode() };
 }
 
-export function listReports(status?: string): ReportRow[] {
-  const db = getDb();
+export async function listReports(status?: string): Promise<ReportRow[]> {
+  await ensureSchema();
+  const pool = getPool();
   const query = `
-    SELECT r.*, ro.worker_name, ro.vehicle_label
+    SELECT r.id, r.round_id, r.created_at, r.domain_code, r.domain_label, r.issue_label,
+           r.severity, r.confidence, r.lat, r.lng, r.neighborhood, r.street, r.status,
+           r.reviewed_at, r.reviewer, r.source, r.notes, ro.worker_name, ro.vehicle_label
     FROM reports r JOIN rounds ro ON ro.id = r.round_id
-    ${status && status !== "all" ? "WHERE r.status = ?" : ""}
+    ${status && status !== "all" ? "WHERE r.status = $1" : ""}
     ORDER BY r.created_at DESC
     LIMIT 200
   `;
-  const rows =
+  const res =
     status && status !== "all"
-      ? db.prepare(query).all(status)
-      : db.prepare(query).all();
-  return rows as unknown as ReportRow[];
+      ? await pool.query(query, [status])
+      : await pool.query(query);
+  return res.rows as ReportRow[];
 }
 
-export function reviewReport(
+export async function reviewReport(
   id: string,
   status: "approved" | "rejected",
   reviewer: string
-): ReportRow | undefined {
-  const db = getDb();
-  db.prepare(
-    `UPDATE reports SET status = ?, reviewed_at = ?, reviewer = ? WHERE id = ?`
-  ).run(status, new Date().toISOString(), reviewer, id);
-  return db.prepare(`SELECT * FROM reports WHERE id = ?`).get(id) as unknown as
-    | ReportRow
-    | undefined;
+): Promise<ReportRow | undefined> {
+  await ensureSchema();
+  const pool = getPool();
+  await pool.query(
+    `UPDATE reports SET status = $1, reviewed_at = $2, reviewer = $3 WHERE id = $4`,
+    [status, new Date().toISOString(), reviewer, id]
+  );
+  return getReport(id);
 }
 
-export function getReport(id: string): ReportRow | undefined {
-  const db = getDb();
-  return db.prepare(`SELECT * FROM reports WHERE id = ?`).get(id) as unknown as
-    | ReportRow
-    | undefined;
+export async function getReport(id: string): Promise<ReportRow | undefined> {
+  await ensureSchema();
+  const pool = getPool();
+  const res = await pool.query(
+    `SELECT id, round_id, created_at, domain_code, domain_label, issue_label, severity,
+            confidence, lat, lng, neighborhood, street, status, reviewed_at, reviewer,
+            source, notes
+     FROM reports WHERE id = $1`,
+    [id]
+  );
+  return res.rows[0] as ReportRow | undefined;
+}
+
+export async function getReportImage(
+  id: string
+): Promise<Buffer | undefined> {
+  await ensureSchema();
+  const pool = getPool();
+  const res = await pool.query(`SELECT image FROM reports WHERE id = $1`, [id]);
+  return res.rows[0]?.image as Buffer | undefined;
 }

@@ -12,6 +12,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const round = startRound({ workerName, vehicleLabel, neighborhood });
+  const round = await startRound({ workerName, vehicleLabel, neighborhood });
   return NextResponse.json({ round });
 }

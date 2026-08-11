@@ -3,6 +3,6 @@ import { listReports } from "@/lib/reports";
 
 export async function GET(req: NextRequest) {
   const status = req.nextUrl.searchParams.get("status") ?? "pending";
-  const reports = listReports(status);
+  const reports = await listReports(status);
   return NextResponse.json({ reports });
 }
