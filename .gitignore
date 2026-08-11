@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# nabd runtime data (sqlite db + captured images)
+/.data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
